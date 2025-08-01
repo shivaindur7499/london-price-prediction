@@ -7,26 +7,40 @@ import os
 # Load the trained model
 model_path = 'london_property_knn_model.pkl'
 if not os.path.exists(model_path):
-    raise FileNotFoundError(f"Model file '{model_path}' not found. Please ensure it is in the same directory as app.py.")
+    error_msg = f"Error: Model file '{model_path}' not found. Ensure it is in the same directory as app.py and uploaded to the Hugging Face Space repository."
+    print(error_msg)
+    raise FileNotFoundError(error_msg)
 
-with open(model_path, 'rb') as f:
-    model = pickle.load(f)
+try:
+    with open(model_path, 'rb') as f:
+        model = pickle.load(f)
+except Exception as e:
+    error_msg = f"Error loading model file '{model_path}': {str(e)}"
+    print(error_msg)
+    raise Exception(error_msg)
 
-# Load dataset for dynamic input options (optional, include dataset in repository if used)
+# Load dataset for dynamic input options (optional)
 dataset_path = 'London Property Listings Dataset.csv'
 if os.path.exists(dataset_path):
-    df = pd.read_csv(dataset_path)
-    property_types = sorted(df['Property Type'].unique().tolist())
-    postcodes = sorted(df['Postcode'].unique().tolist())
-    areas = sorted(df['Area'].unique().tolist())
-    price_categories = sorted(df['Price_Category'].unique().tolist())
+    try:
+        df = pd.read_csv(dataset_path)
+        property_types = sorted(df['Property Type'].unique().tolist())
+        postcodes = sorted(df['Postcode'].unique().tolist())
+        areas = sorted(df['Area'].unique().tolist())
+        price_categories = sorted(df['Price_Category'].unique().tolist())
+        print("Loaded input options from dataset.")
+    except Exception as e:
+        print(f"Error loading dataset '{dataset_path}': {e}. Using fallback options.")
+        property_types = ['Apartment', 'Flat', 'House', 'Terraced', 'Semi-Detached']
+        postcodes = ['E14', 'SW20', 'NW1', 'SE1', 'W1', 'EC1', 'N1', 'SW1', 'WC1', 'E1']
+        areas = ['Eastern', 'South Western', 'North Western', 'South Eastern', 'Western', 'Central']
+        price_categories = ['Low', 'High']
 else:
-    # Fallback options if dataset is not available
+    print(f"Warning: '{dataset_path}' not found. Using fallback input options.")
     property_types = ['Apartment', 'Flat', 'House', 'Terraced', 'Semi-Detached']
     postcodes = ['E14', 'SW20', 'NW1', 'SE1', 'W1', 'EC1', 'N1', 'SW1', 'WC1', 'E1']
     areas = ['Eastern', 'South Western', 'North Western', 'South Eastern', 'Western', 'Central']
     price_categories = ['Low', 'High']
-    print(f"Warning: '{dataset_path}' not found. Using default input options.")
 
 # Define the prediction function with input validation
 def predict_price(property_type, bedrooms, bathrooms, size, postcode, area, price_category, area_avg_price):
