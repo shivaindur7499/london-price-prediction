@@ -11,7 +11,6 @@ st.title("🏡 London Property Price Predictor")
 
 @st.cache_resource
 def train_model():
-    # Dummy training data (replace with your dataset if needed)
     data = pd.DataFrame({
         'Property Type': ['Flat', 'House', 'Flat'],
         'Bedrooms': [2, 3, 1],
