@@ -9,15 +9,11 @@ import logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
-# Health check endpoint
-def health_check():
-    return "App is running. Check logs for errors if the interface is not loading."
-
 # Load the trained model
 model_path = 'london_property_knn_model.pkl'
 logger.info(f"Checking for model file at: {model_path}")
 if not os.path.exists(model_path):
-    error_msg = f"Error: Model file '{model_path}' not found. Ensure it is in the same directory as app.py and uploaded to the Hugging Face Space repository."
+    error_msg = f"Error: Model file '{model_path}' not found. Ensure it is in the same directory as app.py."
     logger.error(error_msg)
     raise FileNotFoundError(error_msg)
 
@@ -57,33 +53,23 @@ else:
 def predict_price(property_type, bedrooms, bathrooms, size, postcode, area, price_category, area_avg_price):
     try:
         logger.info("Received prediction request.")
-        # Validate inputs
         if not property_type or property_type not in property_types:
-            logger.error(f"Invalid Property Type: {property_type}")
             return f"Error: Invalid Property Type. Choose from {property_types}"
         if not (0 <= bedrooms <= 10):
-            logger.error(f"Invalid Bedrooms: {bedrooms}")
             return "Error: Bedrooms must be between 0 and 10."
         if not (0 <= bathrooms <= 10):
-            logger.error(f"Invalid Bathrooms: {bathrooms}")
             return "Error: Bathrooms must be between 0 and 10."
         if not (100 <= size <= 10000):
-            logger.error(f"Invalid Size: {size}")
             return "Error: Size must be between 100 and 10,000 sq ft."
         if not postcode or postcode not in postcodes:
-            logger.error(f"Invalid Postcode: {postcode}")
             return f"Error: Invalid Postcode. Choose from {postcodes}"
         if not area or area not in areas:
-            logger.error(f"Invalid Area: {area}")
             return f"Error: Invalid Area. Choose from {areas}"
         if not price_category or price_category not in price_categories:
-            logger.error(f"Invalid Price Category: {price_category}")
             return f"Error: Invalid Price Category. Choose from {price_categories}"
         if not (100000 <= area_avg_price <= 10000000):
-            logger.error(f"Invalid Area Average Price: {area_avg_price}")
             return "Error: Area Average Price must be between £100,000 and £10,000,000."
 
-        # Create a DataFrame from inputs
         input_data = pd.DataFrame({
             'Property Type': [property_type],
             'Bedrooms': [float(bedrooms)],
@@ -95,7 +81,6 @@ def predict_price(property_type, bedrooms, bathrooms, size, postcode, area, pric
             'Area_Avg_Price': [float(area_avg_price)]
         })
 
-        # Make prediction
         prediction = model.predict(input_data)[0]
         logger.info(f"Prediction successful: £{prediction:,.2f}")
         return f"Predicted Property Price: £{prediction:,.2f}"
@@ -120,7 +105,7 @@ try:
         ],
         outputs=gr.Textbox(label="Prediction"),
         title="London Property Price Predictor",
-        description="Enter property details to predict the price based on the London Property Listings dataset. Ensure all inputs are valid.",
+        description="Enter property details to predict the price.",
         allow_flagging="never"
     )
 except Exception as e:
@@ -132,7 +117,7 @@ if __name__ == "__main__":
     try:
         logger.info("Launching Gradio interface.")
         # Let Hugging Face assign an available port
-        iface.launch(server_name="0.0.0.0", debug=False)
+        iface.launch()
         logger.info("Gradio interface launched successfully.")
     except Exception as e:
         logger.error(f"Error launching Gradio interface: {str(e)}")
