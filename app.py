@@ -116,12 +116,7 @@ except Exception as e:
 if __name__ == "__main__":
     try:
         logger.info("Launching Gradio interface.")
-        # Use GRADIO_SERVER_PORT if set, otherwise let Gradio choose
-        server_port = os.getenv('GRADIO_SERVER_PORT')
-        launch_kwargs = {'server_name': '0.0.0.0'}
-        if server_port:
-            launch_kwargs['server_port'] = int(server_port)
-        iface.launch(**launch_kwargs)
+        iface.launch()  # No port specification, let Gradio/Hugging Face assign
         logger.info("Gradio interface launched successfully.")
     except Exception as e:
         logger.error(f"Error launching Gradio interface: {str(e)}")
