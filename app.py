@@ -21,11 +21,9 @@ price_category = st.selectbox("💰 Price Category", ['Low', 'High'])
 area_avg_price = st.number_input("📊 Area Avg Price", min_value=50000, max_value=2000000, value=500000)
 
 # Load model
-try:
-    model = joblib.load("knn_model.pkl")
-except Exception as e:
-    st.error(f"❌ Failed to load model: {type(e).__name__}: {e}")
-    st.stop()
+with open("knn_model.pkl", "rb") as f:
+    model = pickle.load(f)
+
 
 # Prediction
 if st.button("🔍 Predict Price"):
